@@ -1,6 +1,13 @@
 import React from 'react';
 import IssueCard from './IssueCard';
 
+const STATUS_LABELS = {
+  TODO: 'To Do',
+  IN_PROGRESS: 'In Progress',
+  IN_REVIEW: 'In Review',
+  DONE: 'Completed'
+};
+
 export default function KanbanColumn({
   status,
   issues = [],
@@ -14,7 +21,7 @@ export default function KanbanColumn({
   onDragOverCard,
   onDropOnCard
 }) {
-  const displayTitle = status.replace('_', ' ');
+  const displayTitle = STATUS_LABELS[status] || status.replace('_', ' ');
 
   return (
     <div 
@@ -54,4 +61,3 @@ export default function KanbanColumn({
     </div>
   );
 }
-

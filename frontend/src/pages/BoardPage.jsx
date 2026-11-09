@@ -3,7 +3,7 @@ import { Calendar, Plus, Play, CheckCircle } from 'lucide-react';
 import KanbanColumn from '../components/board/KanbanColumn';
 import CalendarView from '../components/board/CalendarView';
 
-const COLUMNS = ['TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE'];
+const ALL_COLUMNS = ['TODO', 'IN_PROGRESS', 'IN_REVIEW', 'DONE'];
 
 export default function BoardPage({
   projectDetail,
@@ -20,6 +20,7 @@ export default function BoardPage({
   const [boardViewMode, setBoardViewMode] = useState('kanban'); // 'kanban' or 'calendar'
   const [selectedSprintFilter, setSelectedSprintFilter] = useState('all');
   const [selectedPriorityFilter, setSelectedPriorityFilter] = useState('ALL');
+  const [selectedStatusFilter, setSelectedStatusFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
   // Drag-and-drop states
@@ -66,6 +67,28 @@ export default function BoardPage({
     if (!draggingIssueId || draggingIssueId === targetIssue.id) return;
     onReorderIssues(draggingIssueId, targetIssue);
   };
+
+  // Determine which columns to show in Kanban view
+  const visibleColumns = selectedStatusFilter === 'ALL'
+    ? ALL_COLUMNS
+    : ALL_COLUMNS.filter(col => col === selectedStatusFilter);
+
+  // Common filter function for both Kanban and Calendar views
+  const filterIssue = (issue) => {
+    if (selectedStatusFilter !== 'ALL' && issue.status !== selectedStatusFilter) return false;
+    if (selectedPriorityFilter !== 'ALL' && issue.priority !== selectedPriorityFilter) return false;
+    if (selectedSprintFilter === 'backlog' && issue.sprintId) return false;
+    if (selectedSprintFilter !== 'all' && selectedSprintFilter !== 'backlog' && issue.sprintId !== selectedSprintFilter) return false;
+    if (searchQuery.trim()) {
+      const query = searchQuery.toLowerCase();
+      const matchTitle = issue.title.toLowerCase().includes(query);
+      const matchDesc = (issue.description || '').toLowerCase().includes(query);
+      if (!matchTitle && !matchDesc) return false;
+    }
+    return true;
+  };
+
+  const filteredCalendarIssues = (projectDetail.issues || []).filter(filterIssue);
 
   return (
     <div className="board-container">
@@ -130,30 +153,32 @@ export default function BoardPage({
         <div style={{ flex: '1', minWidth: '200px' }}>
           <input 
             type="text" 
-            placeholder="Search tasks by title/description..." 
+            placeholder="Search by task name or description..." 
             className="form-control"
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
           />
         </div>
         
-        <div style={{ display: 'flex', gap: '1.5rem', flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+          {/* Status Filter */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Phase:</span>
+            <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Status:</span>
             <select 
               className="form-control" 
-              style={{ padding: '0.4rem 0.8rem', width: 'auto', minWidth: '150px' }}
-              value={selectedSprintFilter}
-              onChange={e => setSelectedSprintFilter(e.target.value)}
+              style={{ padding: '0.4rem 0.8rem', width: 'auto' }}
+              value={selectedStatusFilter}
+              onChange={e => setSelectedStatusFilter(e.target.value)}
             >
-              <option value="all">All Phases</option>
-              <option value="backlog">Backlog (No Phase)</option>
-              {(projectDetail.sprints || []).map(s => (
-                <option key={s.id} value={s.id}>{s.name} ({s.status})</option>
-              ))}
+              <option value="ALL">All Statuses</option>
+              <option value="TODO">To Do</option>
+              <option value="IN_PROGRESS">In Progress</option>
+              <option value="IN_REVIEW">In Review</option>
+              <option value="DONE">Completed</option>
             </select>
           </div>
 
+          {/* Priority Filter */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Priority:</span>
             <select 
@@ -167,6 +192,23 @@ export default function BoardPage({
               <option value="MEDIUM">Medium</option>
               <option value="HIGH">High</option>
               <option value="URGENT">Urgent</option>
+            </select>
+          </div>
+
+          {/* Phase Filter */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+            <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Phase:</span>
+            <select 
+              className="form-control" 
+              style={{ padding: '0.4rem 0.8rem', width: 'auto', minWidth: '140px' }}
+              value={selectedSprintFilter}
+              onChange={e => setSelectedSprintFilter(e.target.value)}
+            >
+              <option value="all">All Phases</option>
+              <option value="backlog">Backlog (No Phase)</option>
+              {(projectDetail.sprints || []).map(s => (
+                <option key={s.id} value={s.id}>{s.name} ({s.status})</option>
+              ))}
             </select>
           </div>
         </div>
@@ -232,31 +274,17 @@ export default function BoardPage({
       {/* Main Board View: Kanban or Calendar */}
       {boardViewMode === 'kanban' ? (
         <div className="board-columns">
-          {COLUMNS.map(status => {
-            const filteredIssues = (projectDetail.issues || []).filter(i => {
+          {visibleColumns.map(status => {
+            const columnIssues = (projectDetail.issues || []).filter(i => {
               if (i.status !== status) return false;
-              if (selectedSprintFilter === 'backlog') {
-                if (i.sprintId) return false;
-              } else if (selectedSprintFilter !== 'all') {
-                if (i.sprintId !== selectedSprintFilter) return false;
-              }
-              if (selectedPriorityFilter !== 'ALL') {
-                if (i.priority !== selectedPriorityFilter) return false;
-              }
-              if (searchQuery.trim()) {
-                const query = searchQuery.toLowerCase();
-                const matchTitle = i.title.toLowerCase().includes(query);
-                const matchDesc = (i.description || '').toLowerCase().includes(query);
-                if (!matchTitle && !matchDesc) return false;
-              }
-              return true;
+              return filterIssue(i);
             });
 
             return (
               <KanbanColumn
                 key={status}
                 status={status}
-                issues={filteredIssues}
+                issues={columnIssues}
                 loading={boardLoading}
                 isDragOver={dragOverCol === status}
                 onDragOver={handleDragOver}
@@ -272,7 +300,7 @@ export default function BoardPage({
         </div>
       ) : (
         <CalendarView
-          issues={projectDetail.issues || []}
+          issues={filteredCalendarIssues}
           onSelectIssue={onSelectIssue}
           onCreateTaskOnDate={onCreateTaskOnDate}
         />
@@ -280,4 +308,3 @@ export default function BoardPage({
     </div>
   );
 }
-

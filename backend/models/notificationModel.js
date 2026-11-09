@@ -8,6 +8,14 @@ const notificationModel = {
     );
   },
 
+  existsForUserAndMessage: async (userId, message) => {
+    const rows = await db.query(
+      'SELECT id FROM notifications WHERE userId = ? AND message = ?',
+      [userId, message]
+    );
+    return rows.length > 0;
+  },
+
   create: async ({ id, message, userId }) => {
     await db.query(
       'INSERT INTO notifications (id, message, userId) VALUES (?, ?, ?)',

@@ -9,6 +9,18 @@ export default function DashboardWidgets({
 }) {
   const unreadCount = notifications.filter(n => !n.isRead).length;
 
+  // Calculate aggregate stats across all projects
+  let aggregateTotalTasks = 0;
+  let aggregateDoneTasks = 0;
+  let aggregateUrgentTasks = 0;
+
+  projects.forEach(p => {
+    const st = p.stats || { TODO: 0, IN_PROGRESS: 0, IN_REVIEW: 0, DONE: 0 };
+    const total = (st.TODO || 0) + (st.IN_PROGRESS || 0) + (st.IN_REVIEW || 0) + (st.DONE || 0);
+    aggregateTotalTasks += total;
+    aggregateDoneTasks += st.DONE || 0;
+  });
+
   return (
     <>
       {/* Dashboard Widgets Settings toggles */}
@@ -19,7 +31,7 @@ export default function DashboardWidgets({
             type="checkbox" 
             checked={enabledWidgets.summary} 
             onChange={e => onToggleWidget('summary', e.target.checked)} 
-          /> Summary
+          /> Summary Statistics
         </label>
         <label style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.85rem', cursor: 'pointer' }}>
           <input 
@@ -41,11 +53,17 @@ export default function DashboardWidgets({
       <div className="widgets-grid" style={{ marginBottom: '2rem' }}>
         {enabledWidgets.summary && (
           <div className="widget-card">
-            <h4>Summary Metrics</h4>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginTop: '0.5rem' }}>
+            <h4>Task & Workspace Statistics</h4>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem', marginTop: '0.5rem' }}>
               <div>
-                <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>TOTAL PROJECTS</p>
+                <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>PROJECTS</p>
                 <p className="widget-stat">{projects.length}</p>
+              </div>
+              <div>
+                <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>TOTAL TASKS</p>
+                <p className="widget-stat" style={{ color: 'var(--primary)' }}>
+                  {aggregateTotalTasks}
+                </p>
               </div>
               <div>
                 <p style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>UNREAD ALERTS</p>
@@ -70,7 +88,7 @@ export default function DashboardWidgets({
 
           return (
             <div className="widget-card">
-              <h4>Task Priorities {projectDetail ? `(${projectDetail.key})` : '(Enter a Project to view)'}</h4>
+              <h4>Task Priorities {projectDetail ? `(${projectDetail.key})` : '(Open a project for live breakdown)'}</h4>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem', marginTop: '0.2rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem' }}>
                   <span>Urgent: {urgent}</span>
@@ -91,12 +109,12 @@ export default function DashboardWidgets({
 
         {enabledWidgets.completion && (() => {
           const list = projectDetail?.issues || [];
-          const total = list.length;
-          const done = list.filter(i => i.status === 'DONE').length;
+          const total = list.length > 0 ? list.length : aggregateTotalTasks;
+          const done = list.length > 0 ? list.filter(i => i.status === 'DONE').length : aggregateDoneTasks;
           const rate = total > 0 ? Math.round((done / total) * 100) : 0;
           return (
             <div className="widget-card">
-              <h4>Completion Rate {projectDetail ? `(${projectDetail.key})` : ''}</h4>
+              <h4>Completion Rate {projectDetail ? `(${projectDetail.key})` : '(All Projects)'}</h4>
               <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginTop: '0.4rem' }}>
                 <p className="widget-stat" style={{ fontSize: '2.4rem' }}>{rate}%</p>
                 <div style={{ flex: 1 }}>
@@ -115,4 +133,3 @@ export default function DashboardWidgets({
     </>
   );
 }
-

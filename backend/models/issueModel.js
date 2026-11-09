@@ -37,6 +37,15 @@ const issueModel = {
     `, [userId]);
   },
 
+  findPendingWithDueDates: async (userId) => {
+    return db.query(`
+      SELECT i.*, p.name AS projectName, p.key AS projectKey
+      FROM issues i
+      JOIN projects p ON i.projectId = p.id
+      WHERE i.assigneeId = ? AND i.status != 'DONE' AND i.dueDate IS NOT NULL
+    `, [userId]);
+  },
+
   getNextOrder: async (projectId, status) => {
     const rows = await db.query(
       'SELECT COALESCE(MAX(`order`), -1) + 1 AS nextOrder FROM issues WHERE projectId = ? AND status = ?',

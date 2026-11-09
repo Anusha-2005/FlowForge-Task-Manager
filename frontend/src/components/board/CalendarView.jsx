@@ -20,6 +20,9 @@ export default function CalendarView({
     dayCells.push(new Date(year, month, day));
   }
 
+  const now = new Date();
+  const todayOnly = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
   return (
     <div className="calendar-view-container" style={{ background: 'var(--card-bg)', border: '1px solid var(--border-color)', borderRadius: 'var(--radius-lg)', padding: '1.5rem', boxShadow: 'var(--shadow-premium)' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
@@ -66,7 +69,10 @@ export default function CalendarView({
             return <div key={`empty-${idx}`} style={{ background: 'rgba(255,255,255,0.01)', borderRadius: 'var(--radius-sm)', border: '1px solid transparent' }} />;
           }
 
-          const isToday = new Date().toDateString() === date.toDateString();
+          const isToday = now.toDateString() === date.toDateString();
+          const dateOnly = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+          const isPastDate = dateOnly < todayOnly;
+
           const dayTasks = issues.filter(issue => {
             if (!issue.dueDate) return false;
             const issueDate = new Date(issue.dueDate);
@@ -87,13 +93,14 @@ export default function CalendarView({
                 padding: '0.6rem',
                 display: 'flex',
                 flexDirection: 'column',
-                minHeight: '80px',
+                minHeight: '85px',
                 transition: 'all 0.2s',
                 cursor: 'pointer'
               }}
               onClick={() => onCreateTaskOnDate(formattedDate)}
               role="button"
               tabIndex={0}
+              title={`Click to add task on ${formattedDate}`}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
                 <span style={{ fontSize: '0.8rem', fontWeight: isToday ? '700' : '500', color: isToday ? 'var(--primary)' : 'var(--text-secondary)' }}>
@@ -106,30 +113,63 @@ export default function CalendarView({
                 )}
               </div>
               
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem', overflowY: 'auto', flex: 1, maxHeight: '80px' }}>
-                {dayTasks.map(issue => (
-                  <div 
-                    key={issue.id} 
-                    style={{ 
-                      fontSize: '0.75rem', 
-                      padding: '0.2rem 0.4rem', 
-                      borderRadius: '3px', 
-                      background: issue.priority === 'URGENT' ? 'rgba(239, 68, 68, 0.15)' : issue.priority === 'HIGH' ? 'rgba(245, 158, 11, 0.15)' : 'rgba(255,255,255,0.05)',
-                      color: issue.priority === 'URGENT' ? 'var(--danger)' : issue.priority === 'HIGH' ? 'var(--warning)' : 'var(--text-primary)',
-                      borderLeft: `3px solid ${issue.priority === 'URGENT' ? 'var(--danger)' : issue.priority === 'HIGH' ? 'var(--warning)' : 'var(--text-secondary)'}`,
-                      whiteSpace: 'nowrap',
-                      overflow: 'hidden',
-                      textOverflow: 'ellipsis'
-                    }}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onSelectIssue(issue);
-                    }}
-                    title={`${issue.title} (${issue.priority})`}
-                  >
-                    {issue.title}
-                  </div>
-                ))}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.3rem', overflowY: 'auto', flex: 1, maxHeight: '90px' }}>
+                {dayTasks.map(issue => {
+                  const isDone = issue.status === 'DONE';
+                  const isOverdue = isPastDate && !isDone;
+
+                  return (
+                    <div 
+                      key={issue.id} 
+                      style={{ 
+                        fontSize: '0.75rem', 
+                        padding: '0.2rem 0.4rem', 
+                        borderRadius: '3px', 
+                        background: isDone 
+                          ? 'rgba(16, 185, 129, 0.1)' 
+                          : isOverdue 
+                            ? 'rgba(239, 68, 68, 0.15)' 
+                            : issue.priority === 'URGENT' 
+                              ? 'rgba(239, 68, 68, 0.15)' 
+                              : issue.priority === 'HIGH' 
+                                ? 'rgba(245, 158, 11, 0.15)' 
+                                : 'rgba(255,255,255,0.05)',
+                        color: isDone 
+                          ? 'var(--success)' 
+                          : isOverdue 
+                            ? 'var(--danger)' 
+                            : issue.priority === 'URGENT' 
+                              ? 'var(--danger)' 
+                              : issue.priority === 'HIGH' 
+                                ? 'var(--warning)' 
+                                : 'var(--text-primary)',
+                        borderLeft: `3px solid ${
+                          isDone 
+                            ? 'var(--success)' 
+                            : isOverdue 
+                              ? 'var(--danger)' 
+                              : issue.priority === 'URGENT' 
+                                ? 'var(--danger)' 
+                                : issue.priority === 'HIGH' 
+                                  ? 'var(--warning)' 
+                                  : 'var(--text-secondary)'
+                        }`,
+                        textDecoration: isDone ? 'line-through' : 'none',
+                        opacity: isDone ? 0.7 : 1,
+                        whiteSpace: 'nowrap',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis'
+                      }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSelectIssue(issue);
+                      }}
+                      title={`${issue.title} (${isDone ? 'Completed' : issue.priority}${isOverdue ? ' - OVERDUE' : ''})`}
+                    >
+                      {isOverdue && '⚠️ '}{issue.title}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           );
@@ -138,4 +178,3 @@ export default function CalendarView({
     </div>
   );
 }
-
