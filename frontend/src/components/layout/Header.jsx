@@ -1,0 +1,81 @@
+import React from 'react';
+import { ArrowLeft, Sun, Moon, LogOut } from 'lucide-react';
+import NotificationsDropdown from './NotificationsDropdown';
+
+export default function Header({
+  activeView,
+  onNavigate,
+  user,
+  onLogout,
+  theme,
+  onToggleTheme,
+  notifications,
+  onMarkAsRead,
+  onMarkAllAsRead
+}) {
+  return (
+    <header className="app-header">
+      <div 
+        className="logo-section" 
+        onClick={() => onNavigate('dashboard')}
+        role="button"
+        tabIndex={0}
+      >
+        <h1>FLOWFORGE</h1>
+      </div>
+
+      <div className="nav-controls">
+        {activeView === 'board' && (
+          <button 
+            type="button"
+            className="btn btn-secondary" 
+            onClick={() => onNavigate('dashboard')}
+          >
+            <ArrowLeft size={16} /> Back to Projects
+          </button>
+        )}
+
+        <NotificationsDropdown 
+          notifications={notifications}
+          onMarkAsRead={onMarkAsRead}
+          onMarkAllAsRead={onMarkAllAsRead}
+        />
+
+        <div 
+          className="user-profile" 
+          onClick={() => onNavigate('profile')}
+          role="button"
+          tabIndex={0}
+          title="Edit Profile"
+        >
+          <img 
+            src={user?.imageUrl || 'https://avatar.iran.liara.run/public/girl'} 
+            alt={user?.name || 'User'} 
+            className="user-avatar" 
+          />
+          <span className="user-name">{user?.name || 'User'}</span>
+        </div>
+
+        <button 
+          type="button"
+          className="btn btn-secondary" 
+          style={{ padding: '0.6rem' }} 
+          onClick={onToggleTheme}
+          title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
+        >
+          {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+        </button>
+
+        <button 
+          type="button"
+          className="btn btn-secondary btn-danger" 
+          style={{ padding: '0.6rem' }} 
+          onClick={onLogout}
+          title="Sign Out"
+        >
+          <LogOut size={18} />
+        </button>
+      </div>
+    </header>
+  );
+}

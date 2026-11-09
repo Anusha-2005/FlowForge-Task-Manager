@@ -1,7 +1,7 @@
 {
-  "name": "jira-clone-backend",
+  "name": "flowforge-backend",
   "version": "1.0.0",
-  "description": "Backend API for Jira Clone using Express and MySQL",
+  "description": "Backend API for FlowForge using Express and MySQL",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

@@ -1,6 +1,6 @@
-# Arbeit Task Manager 🚀
+# FlowForge 🚀
 
-A modern, high-performance, and feature-rich Jira-style Task Manager application built with **React/Vite** for the frontend, **Node.js/Express** for the backend, and **MySQL** for persistent database storage. The entire project is dockerized for seamless setup and local development.
+A modern, high-performance, and feature-rich project management application built with **React/Vite** for the frontend, **Node.js/Express** for the backend, and **MySQL** for persistent database storage. The entire project is dockerized for seamless setup and local development.
 
 ---
 
@@ -26,7 +26,7 @@ A modern, high-performance, and feature-rich Jira-style Task Manager application
 ## 📂 Project Structure
 
 ```text
-arbeit-task-manager/
+flowforge/
 ├── backend/
 │   ├── config/          # Database configuration
 │   ├── routes/          # Express route handlers (auth, issues, projects, sprints, users)

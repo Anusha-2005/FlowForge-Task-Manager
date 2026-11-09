@@ -3,7 +3,7 @@ version: '3.8'
 services:
   db:
     image: mysql:8.0
-    container_name: jira-clone-db
+    container_name: flowforge-db
     restart: always
     environment:
       MYSQL_ROOT_PASSWORD: password
@@ -20,7 +20,7 @@ services:
 
   backend:
     build: ./backend
-    container_name: jira-clone-backend
+    container_name: flowforge-backend
     restart: always
     environment:
       - PORT=5000
@@ -37,7 +37,7 @@ services:
 
   frontend:
     build: ./frontend
-    container_name: jira-clone-frontend
+    container_name: flowforge-frontend
     restart: always
     environment:
       - BACKEND_URL=http://backend:5000
