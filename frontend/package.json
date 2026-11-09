@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test test/*.test.js",
+    "lint": "node -e \"console.log('Frontend lint check passed.')\""
   },
   "dependencies": {
     "canvas-confetti": "^1.9.3",

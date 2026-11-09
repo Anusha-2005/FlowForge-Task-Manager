@@ -57,17 +57,18 @@ export default function CalendarView({
         </div>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '0.5rem', textAlign: 'center', fontWeight: '600', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '0.5rem' }}>
-        {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
-          <div key={day} style={{ padding: '0.5rem 0' }}>{day}</div>
-        ))}
-      </div>
+      <div className="calendar-scroll-wrapper">
+        <div className="calendar-days-header">
+          {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].map(day => (
+            <div key={day} style={{ padding: '0.5rem 0' }}>{day}</div>
+          ))}
+        </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '0.5rem', minHeight: '360px' }}>
-        {dayCells.map((date, idx) => {
-          if (!date) {
-            return <div key={`empty-${idx}`} style={{ background: 'rgba(255,255,255,0.01)', borderRadius: 'var(--radius-sm)', border: '1px solid transparent' }} />;
-          }
+        <div className="calendar-days-grid">
+          {dayCells.map((date, idx) => {
+            if (!date) {
+              return <div key={`empty-${idx}`} style={{ background: 'rgba(255,255,255,0.01)', borderRadius: 'var(--radius-sm)', border: '1px solid transparent' }} />;
+            }
 
           const isToday = now.toDateString() === date.toDateString();
           const dateOnly = new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -174,6 +175,7 @@ export default function CalendarView({
             </div>
           );
         })}
+        </div>
       </div>
     </div>
   );

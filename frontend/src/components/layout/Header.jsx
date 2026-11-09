@@ -28,10 +28,10 @@ export default function Header({
         {activeView === 'board' && (
           <button 
             type="button"
-            className="btn btn-secondary" 
+            className="btn btn-secondary back-to-projects-btn" 
             onClick={() => onNavigate('dashboard')}
           >
-            <ArrowLeft size={16} /> Back to Projects
+            <ArrowLeft size={16} /> <span className="btn-label-desktop">Back to Projects</span><span className="btn-label-mobile">Back</span>
           </button>
         )}
 
@@ -56,7 +56,7 @@ export default function Header({
           <span className="user-name">{user?.name || 'User'}</span>
           {user?.role && (
             <span 
-              className={`badge ${user.role === 'ADMIN' ? 'badge-primary' : 'badge-secondary'}`}
+              className={`user-role-badge badge ${user.role === 'ADMIN' ? 'badge-primary' : 'badge-secondary'}`}
               style={{
                 fontSize: '0.65rem',
                 padding: '2px 6px',

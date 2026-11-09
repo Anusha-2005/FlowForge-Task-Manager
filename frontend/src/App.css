@@ -671,8 +671,142 @@ main.app-main {
   -webkit-text-fill-color: transparent;
 }
 
-/* --- MOBILE RESPONSIVENESS OVERRIDES --- */
+/* --- ACCESSIBILITY & TOUCH CONSISTENCY --- */
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.btn-label-desktop {
+  display: inline;
+}
+
+.btn-label-mobile {
+  display: none;
+}
+
+/* --- CALENDAR RESPONSIVE SCROLL --- */
+.calendar-scroll-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.5rem;
+}
+
+.calendar-days-header,
+.calendar-days-grid {
+  min-width: 620px;
+}
+
+.calendar-days-header {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.5rem;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.5rem;
+}
+
+.calendar-days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.5rem;
+  min-height: 360px;
+}
+
+/* --- BOARD ACTIONS & FILTERS --- */
+.board-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.board-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-color);
+  margin-bottom: 1.5rem;
+}
+
+.filter-search-box {
+  flex: 1;
+  min-width: 220px;
+}
+
+.filter-dropdowns {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+/* --- RESPONSIVE DESIGN BREAKPOINTS --- */
+
+/* Tablet & Medium Screens (<= 1024px) */
+@media (max-width: 1024px) {
+  .board-columns {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .widgets-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* Mobile Devices & Small Tablets (<= 768px) */
 @media (max-width: 768px) {
+  main.app-main {
+    padding: 1.2rem 1rem;
+  }
+
+  header.app-header {
+    padding: 0.8rem 1rem;
+  }
+
+  .logo-section h1 {
+    font-size: 1.25rem;
+  }
+
+  .nav-controls {
+    gap: 0.5rem !important;
+  }
+
+  .user-name,
+  .user-role-badge {
+    display: none !important;
+  }
+
+  .user-profile {
+    padding: 0.25rem 0.5rem;
+  }
+
+  .board-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.2rem;
+  }
+
+  .board-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .board-actions .btn {
+    flex: 1 1 auto;
+    font-size: 0.8rem;
+    padding: 0.5rem 0.8rem;
+  }
+
   .board-columns {
     display: flex !important;
     flex-direction: row !important;
@@ -680,23 +814,101 @@ main.app-main {
     scroll-snap-type: x mandatory;
     padding-bottom: 1rem;
     gap: 1rem;
+    -webkit-overflow-scrolling: touch;
   }
-  .board-column {
+
+  .board-col {
     flex: 0 0 85% !important;
-    scroll-snap-align: start;
+    min-height: 480px;
+    scroll-snap-align: center;
   }
+
   .board-filters {
     flex-direction: column !important;
     align-items: stretch !important;
+    padding: 0.8rem;
   }
-  .nav-controls {
-    gap: 0.6rem !important;
+
+  .filter-search-box {
+    width: 100%;
+    min-width: 100%;
   }
-  .user-name {
-    display: none !important;
+
+  .filter-dropdowns {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
   }
+
   .widgets-grid {
     grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .project-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .sprint-section {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .modal-content {
+    padding: 1.2rem;
+    max-height: 92vh;
+  }
+
+  .form-actions {
+    flex-direction: column-reverse;
+    gap: 0.6rem;
+  }
+
+  .form-actions .btn {
+    width: 100%;
+  }
+
+  .toast-container {
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+  }
+
+  .toast-item {
+    min-width: auto;
+    width: 100%;
+  }
+}
+
+/* Extra Small Mobile Devices (<= 480px) */
+@media (max-width: 480px) {
+  .btn-label-desktop {
+    display: none !important;
+  }
+
+  .btn-label-mobile {
+    display: inline !important;
+  }
+
+  .filter-dropdowns {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-header {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+  }
+
+  .dashboard-header .btn {
+    width: 100%;
+  }
+
+  .board-col {
+    flex: 0 0 92% !important;
   }
 }
 

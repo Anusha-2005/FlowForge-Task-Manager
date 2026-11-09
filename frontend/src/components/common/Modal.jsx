@@ -25,7 +25,7 @@ export default function Modal({
     <div className="modal-overlay" onClick={onClose}>
       <div 
         className="modal-content" 
-        style={{ maxWidth, position: 'relative' }} 
+        style={{ maxWidth: `min(${maxWidth}, 95vw)`, width: '100%', position: 'relative' }} 
         onClick={e => e.stopPropagation()}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.2rem' }}>

@@ -101,7 +101,7 @@ export default function BoardPage({
           <p>{projectDetail.description || 'No description provided.'}</p>
           
           {/* Project Progress Meter */}
-          <div style={{ marginTop: '0.8rem', width: '280px' }}>
+          <div style={{ marginTop: '0.8rem', width: '100%', maxWidth: '280px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '0.2rem' }}>
               <span>Project Progress</span>
               <span>{progressPct}% ({doneTasks}/{totalTasks})</span>
@@ -112,7 +112,7 @@ export default function BoardPage({
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+        <div className="board-actions">
           <div style={{ display: 'flex', borderRadius: 'var(--radius-sm)', overflow: 'hidden', border: '1px solid var(--border-color)' }}>
             <button 
               type="button"
@@ -149,8 +149,8 @@ export default function BoardPage({
       </div>
 
       {/* Filters and Search Bar */}
-      <div className="board-filters" style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center', background: 'rgba(255, 255, 255, 0.03)', padding: '1rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border-color)', marginBottom: '1.5rem' }}>
-        <div style={{ flex: '1', minWidth: '200px' }}>
+      <div className="board-filters">
+        <div className="filter-search-box">
           <input 
             type="text" 
             placeholder="Search by task name or description..." 
@@ -160,7 +160,7 @@ export default function BoardPage({
           />
         </div>
         
-        <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+        <div className="filter-dropdowns">
           {/* Status Filter */}
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
             <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Status:</span>
