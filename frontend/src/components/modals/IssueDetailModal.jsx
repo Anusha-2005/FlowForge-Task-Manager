@@ -325,3 +325,4 @@ export default function IssueDetailModal({
     </Modal>
   );
 }
+

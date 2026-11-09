@@ -135,3 +135,4 @@ export default function AuthPage({ onLoginSuccess }) {
     </div>
   );
 }
+

@@ -27,6 +27,9 @@ app.set('io', io);
 app.use(cors());
 app.use(express.json());
 
+// Centralized Error Handling Middleware
+const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
+
 // Load routes
 const { router: authRouter } = require('./routes/auth');
 const projectsRouter = require('./routes/projects');
@@ -46,6 +49,10 @@ app.use('/api/notifications', notificationsRouter);
 app.get('/health', (req, res) => {
   res.json({ status: 'OK', timestamp: new Date() });
 });
+
+// 404 and Centralized Error Handling
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 // Auto-run schema.sql on startup to ensure database tables are created
 async function initializeDatabase() {

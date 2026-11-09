@@ -77,3 +77,4 @@ export default function NewSprintModal({ isOpen, onClose, onCreateSprint }) {
     </Modal>
   );
 }
+
