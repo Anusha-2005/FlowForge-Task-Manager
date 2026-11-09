@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS users (
   email VARCHAR(255) UNIQUE NOT NULL,
   imageUrl VARCHAR(255),
   password VARCHAR(255),
+  role ENUM('ADMIN', 'MEMBER') DEFAULT 'MEMBER',
   createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updatedAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
@@ -75,7 +76,7 @@ CREATE TABLE IF NOT EXISTS notifications (
   FOREIGN KEY (userId) REFERENCES users (id) ON DELETE CASCADE
 );
 
--- Insert a default user for local development and testing
-INSERT INTO users (id, name, email, imageUrl, password)
-VALUES ('user_default', 'Anusha', 'anurama013@gmail.com', 'https://avatar.iran.liara.run/public/girl', 'password123')
+-- Insert a default admin user for local development and testing
+INSERT INTO users (id, name, email, imageUrl, password, role)
+VALUES ('user_default', 'Anusha', 'anurama013@gmail.com', 'https://avatar.iran.liara.run/public/girl', 'scrypt:d47f471a8f74f764cc699bfcf75f8e1f:20074a0486177507908ab73ff88709daec63c45c75908aefede56845bd3bcefd932016f73738d8a60ae628068c2b8342242cfb1715b0c4b6a50c031912573fe1', 'ADMIN')
 ON DUPLICATE KEY UPDATE name=name;

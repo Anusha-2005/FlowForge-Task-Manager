@@ -1,8 +1,8 @@
 const express = require('express');
 const router = express.Router();
 const userController = require('../controllers/userController');
-const { authenticate } = require('../middleware/auth');
-const { validateBody } = require('../middleware/validate');
+const { authenticate, authorize } = require('../middleware/auth');
+const { validateBody, validateParams } = require('../middleware/validate');
 
 // All user routes require authentication
 router.use(authenticate);
@@ -17,6 +17,19 @@ router.put(
     name: { required: true, type: 'string', minLength: 1 }
   }),
   userController.updateProfile
+);
+
+// PATCH /api/users/:id/role - Update user role (Admins only)
+router.patch(
+  '/:id/role',
+  authorize(['ADMIN']),
+  validateParams({
+    id: { required: true, type: 'string' }
+  }),
+  validateBody({
+    role: { required: true, enum: ['ADMIN', 'MEMBER'] }
+  }),
+  userController.updateUserRole
 );
 
 module.exports = router;

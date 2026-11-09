@@ -32,6 +32,11 @@ export default function ProfilePage({ onNavigateBack }) {
       return;
     }
 
+    if (password && password.length < 6) {
+      showToast('New password must be at least 6 characters long', 'warning');
+      return;
+    }
+
     setSaving(true);
     try {
       await updateProfile({
@@ -84,6 +89,17 @@ export default function ProfilePage({ onNavigateBack }) {
             value={user?.email || ''} 
             disabled 
             style={{ opacity: 0.6, cursor: 'not-allowed' }}
+          />
+        </div>
+
+        <div className="form-group">
+          <label>Role</label>
+          <input 
+            type="text" 
+            className="form-control" 
+            value={user?.role || 'MEMBER'} 
+            disabled 
+            style={{ opacity: 0.6, cursor: 'not-allowed', textTransform: 'uppercase', fontWeight: 600 }}
           />
         </div>
 

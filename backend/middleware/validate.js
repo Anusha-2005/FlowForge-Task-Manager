@@ -67,11 +67,27 @@ function validate(schema, source = 'body') {
         });
       }
 
+      // Check maxLength
+      if (rules.maxLength && typeof value === 'string' && value.length > rules.maxLength) {
+        errors.push({
+          field,
+          message: `${field} cannot exceed ${rules.maxLength} characters.`
+        });
+      }
+
       // Check min numeric value
       if (rules.min !== undefined && Number(value) < rules.min) {
         errors.push({
           field,
           message: `${field} must be at least ${rules.min}.`
+        });
+      }
+
+      // Check max numeric value
+      if (rules.max !== undefined && Number(value) > rules.max) {
+        errors.push({
+          field,
+          message: `${field} cannot exceed ${rules.max}.`
         });
       }
     }

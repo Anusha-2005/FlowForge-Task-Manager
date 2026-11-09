@@ -54,6 +54,22 @@ export default function Header({
             className="user-avatar" 
           />
           <span className="user-name">{user?.name || 'User'}</span>
+          {user?.role && (
+            <span 
+              className={`badge ${user.role === 'ADMIN' ? 'badge-primary' : 'badge-secondary'}`}
+              style={{
+                fontSize: '0.65rem',
+                padding: '2px 6px',
+                borderRadius: '4px',
+                marginLeft: '6px',
+                fontWeight: 600,
+                textTransform: 'uppercase',
+                letterSpacing: '0.5px'
+              }}
+            >
+              {user.role}
+            </span>
+          )}
         </div>
 
         <button 

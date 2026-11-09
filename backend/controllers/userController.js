@@ -15,8 +15,14 @@ const userController = {
       password
     });
     res.status(200).json({ user });
+  }),
+
+  updateUserRole: asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    const { role } = req.body;
+    const user = await userService.updateRole(id, role);
+    res.status(200).json({ user });
   })
 };
 
 module.exports = userController;
-

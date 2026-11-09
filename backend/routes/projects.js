@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const projectController = require('../controllers/projectController');
-const { authenticate } = require('../middleware/auth');
+const { authenticate, authorize } = require('../middleware/auth');
 const { validateBody, validateParams } = require('../middleware/validate');
 
 // All project routes require authentication
@@ -30,9 +30,10 @@ router.post(
   projectController.createProject
 );
 
-// DELETE /api/projects/:id - Delete project
+// DELETE /api/projects/:id - Delete project (Admins only)
 router.delete(
   '/:id',
+  authorize(['ADMIN']),
   validateParams({
     id: { required: true, type: 'string' }
   }),

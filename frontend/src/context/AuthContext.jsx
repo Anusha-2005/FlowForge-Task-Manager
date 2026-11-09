@@ -45,6 +45,18 @@ export function AuthProvider({ children }) {
     };
   }, [token]);
 
+  // Listen for 401 expiration events emitted by apiRequest
+  useEffect(() => {
+    const handleAuthExpired = () => {
+      setToken('');
+      setUser(null);
+      setError('Your session has expired. Please sign in again.');
+    };
+
+    window.addEventListener('flowforge:auth-expired', handleAuthExpired);
+    return () => window.removeEventListener('flowforge:auth-expired', handleAuthExpired);
+  }, []);
+
   const login = useCallback(async (email, password) => {
     setLoading(true);
     setError(null);

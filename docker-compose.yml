@@ -28,7 +28,9 @@ services:
       - DB_USER=root
       - DB_PASSWORD=password
       - DB_NAME=neondb
-      - JWT_SECRET=jira_clone_secret
+      - JWT_SECRET=${JWT_SECRET:-flowforge_jwt_super_secret_key_change_in_production}
+      - JWT_EXPIRES_IN=7d
+      - CORS_ORIGIN=http://localhost:3000,http://127.0.0.1:3000
     ports:
       - "5000:5000"
     depends_on:

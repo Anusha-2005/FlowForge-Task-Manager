@@ -11,9 +11,9 @@ router.get('/me', authenticate, authController.getMe);
 router.post(
   '/register',
   validateBody({
-    name: { required: true, type: 'string', minLength: 2 },
-    email: { required: true, type: 'email' },
-    password: { required: true, type: 'string', minLength: 6 }
+    name: { required: true, type: 'string', minLength: 2, maxLength: 100 },
+    email: { required: true, type: 'email', maxLength: 255 },
+    password: { required: true, type: 'string', minLength: 6, maxLength: 128 }
   }),
   authController.register
 );
@@ -22,8 +22,8 @@ router.post(
 router.post(
   '/login',
   validateBody({
-    email: { required: true, type: 'email' },
-    password: { required: true, type: 'string' }
+    email: { required: true, type: 'email', maxLength: 255 },
+    password: { required: true, type: 'string', minLength: 1, maxLength: 128 }
   }),
   authController.login
 );

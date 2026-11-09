@@ -18,6 +18,12 @@ export async function apiRequest(endpoint, options = {}) {
   });
 
   if (!res.ok) {
+    if (res.status === 401 && !endpoint.startsWith('/auth/login') && !endpoint.startsWith('/auth/register')) {
+      localStorage.removeItem('token');
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('flowforge:auth-expired'));
+      }
+    }
     const errorData = await res.json().catch(() => ({}));
     const message = errorData.error || errorData.message || `Request failed with status ${res.status}`;
     const error = new Error(message);

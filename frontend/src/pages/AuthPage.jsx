@@ -17,22 +17,35 @@ export default function AuthPage({ onLoginSuccess }) {
     e.preventDefault();
     setFormError(null);
 
-    if (!email || !password) {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !password) {
       setFormError('Please enter both email and password.');
       return;
     }
 
-    if (authMode === 'register' && !name.trim()) {
-      setFormError('Full name is required for registration.');
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(trimmedEmail)) {
+      setFormError('Please enter a valid email address.');
       return;
+    }
+
+    if (authMode === 'register') {
+      if (!name.trim()) {
+        setFormError('Full name is required for registration.');
+        return;
+      }
+      if (password.length < 6) {
+        setFormError('Password must be at least 6 characters long.');
+        return;
+      }
     }
 
     try {
       if (authMode === 'login') {
-        await login(email, password);
+        await login(trimmedEmail, password);
         showToast('Logged in successfully', 'success');
       } else {
-        await register(name.trim(), email, password);
+        await register(name.trim(), trimmedEmail, password);
         showToast('Account created successfully', 'success');
       }
       if (onLoginSuccess) {
