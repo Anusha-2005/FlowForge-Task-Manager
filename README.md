@@ -28,14 +28,26 @@ A modern, high-performance, and feature-rich project management application buil
 ```text
 flowforge/
 ├── backend/
-│   ├── config/          # Database configuration
-│   ├── routes/          # Express route handlers (auth, issues, projects, sprints, users)
-│   ├── Dockerfile       # Backend docker image configuration
+│   ├── config/          # Database connection pool configuration
+│   ├── controllers/     # Express HTTP controllers coordinating services & responses
+│   ├── middleware/      # Auth (JWT), request validation, and centralized error handling
+│   ├── models/          # Data access layer and MySQL query repositories
+│   ├── routes/          # Lean API route definitions
+│   ├── services/        # Core business logic, room broadcasts, and notification dispatch
+│   ├── utils/           # AppError operational class and asyncHandler wrapper
+│   ├── Dockerfile       # Backend container configuration
 │   ├── schema.sql       # Database schema initialization script
-│   └── server.js        # Main entry point for the backend server
+│   └── server.js        # Server entry point & WebSocket orchestration
 ├── frontend/
-│   ├── src/             # React application files (App.jsx, App.css, main.jsx)
-│   ├── Dockerfile       # Frontend docker image configuration
+│   ├── src/
+│   │   ├── components/  # Modular reusable UI (board, dashboard, modals, layout, common)
+│   │   ├── context/     # Shared React context (AuthContext, ToastContext)
+│   │   ├── pages/       # Route-level pages (Auth, Dashboard, Board, Profile)
+│   │   ├── services/    # Frontend API client & domain services
+│   │   ├── App.jsx      # High-level orchestrator & socket manager
+│   │   └── App.css      # FlowForge styles and design system
+│   ├── public/          # Static assets & brand SVG favicon
+│   ├── Dockerfile       # Frontend container configuration
 │   ├── index.html       # Entry HTML document
 │   └── vite.config.js   # Vite configurations & API reverse-proxy setup
 ├── docker-compose.yml   # Multi-container orchestrator
