@@ -44,3 +44,4 @@ const sprintModel = {
 };
 
 module.exports = sprintModel;
+

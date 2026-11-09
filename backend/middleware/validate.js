@@ -91,3 +91,4 @@ module.exports = {
   validateParams: (schema) => validate(schema, 'params'),
   validateQuery: (schema) => validate(schema, 'query')
 };
+

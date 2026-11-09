@@ -21,3 +21,4 @@ const notificationService = {
 };
 
 module.exports = notificationService;
+

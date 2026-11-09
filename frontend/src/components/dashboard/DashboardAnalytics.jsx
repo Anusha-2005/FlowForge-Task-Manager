@@ -158,3 +158,4 @@ export default function DashboardAnalytics({ projects = [] }) {
     </div>
   );
 }
+
