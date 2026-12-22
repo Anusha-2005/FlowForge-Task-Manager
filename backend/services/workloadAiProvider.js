@@ -3,11 +3,13 @@
 const MAX_TASKS = 20;
 const REQUEST_TIMEOUT_MS = 8000;
 
-function getProviderConfig(env = process.env) {
-  const endpoint = env.WORKLOAD_AI_ENDPOINT;
-  const apiKey = env.WORKLOAD_AI_API_KEY;
-  const model = env.WORKLOAD_AI_MODEL;
-  if (!endpoint || !apiKey || !model) return null;
+function getProviderConfig(config) {
+  // Configuration is dependency-injected by the caller. This module never reads
+  // process.env or any ambient environment variable.
+  if (!config || typeof config !== 'object') return null;
+  const { endpoint, apiKey, model } = config;
+  if (typeof endpoint !== 'string' || typeof apiKey !== 'string' || typeof model !== 'string') return null;
+  if (!endpoint.trim() || !apiKey.trim() || !model.trim()) return null;
 
   let parsed;
   try {
@@ -65,7 +67,7 @@ function validateAiRecommendation(candidate, baseline) {
 }
 
 async function requestAiRecommendation(baseline, options = {}) {
-  const config = options.config || getProviderConfig(options.env);
+  const config = getProviderConfig(options.config);
   if (!config) return null;
 
   const tasks = [baseline.recommendedTask, ...baseline.nextTasks]
