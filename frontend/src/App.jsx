@@ -12,6 +12,7 @@ import { sprintService } from './services/sprintService';
 import { issueService } from './services/issueService';
 import { notificationService } from './services/notificationService';
 import { userService } from './services/userService';
+import { workloadCoachService } from './services/workloadCoachService';
 
 // Common Components
 import LoadingSpinner from './components/common/LoadingSpinner';
@@ -44,6 +45,7 @@ function AppContent() {
   const [projectDetail, setProjectDetail] = useState(null);
   const [usersList, setUsersList] = useState([]);
   const [myAssignedIssues, setMyAssignedIssues] = useState([]);
+  const [workloadRecommendations, setWorkloadRecommendations] = useState(null);
   const [boardLoading, setBoardLoading] = useState(false);
 
   // Modals state
@@ -92,14 +94,16 @@ function AppContent() {
   const loadDashboardData = useCallback(async () => {
     if (!token) return;
     try {
-      const [projData, usersData, assignedData] = await Promise.all([
+      const [projData, usersData, assignedData, coachData] = await Promise.all([
         projectService.getProjects(),
         userService.getUsers(),
-        issueService.getAssignedIssues()
+        issueService.getAssignedIssues(),
+        workloadCoachService.getRecommendations()
       ]);
       setProjects(projData || []);
       setUsersList(usersData || []);
       setMyAssignedIssues(assignedData || []);
+      setWorkloadRecommendations(coachData || null);
     } catch (err) {
       showToast('Error loading dashboard: ' + err.message, 'danger');
     }
@@ -451,6 +455,7 @@ function AppContent() {
             projectDetail={projectDetail}
             notifications={notifications}
             myAssignedIssues={myAssignedIssues}
+            workloadRecommendations={workloadRecommendations}
             onSelectProject={handleSelectProject}
             onOpenNewProjectModal={() => setShowNewProjModal(true)}
             onDeleteProject={handleDeleteProject}
