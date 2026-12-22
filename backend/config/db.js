@@ -14,7 +14,6 @@ const pool = mysql.createPool({
 });
 
 let isMysqlConnected = false;
-let fallbackInitialized = false;
 
 // In-memory mock data store for standalone local development without MySQL
 const inMemoryStore = {
@@ -124,7 +123,6 @@ pool.getConnection()
   })
   .catch(err => {
     isMysqlConnected = false;
-    fallbackInitialized = true;
     console.warn(`[FlowForge] MySQL not reachable (${err.code || err.message}).`);
     console.log('[FlowForge] Active Mode: Resilient In-Memory Data Store (Instant Localhost Experience).');
   });
@@ -147,7 +145,14 @@ async function query(sql, params = []) {
     }
   }
 
-  // In-Memory Fallback Processor
+  // Production must never silently serve synthetic or stale in-memory data.
+  if (process.env.NODE_ENV === 'production') {
+    const error = new Error('MySQL is unavailable; in-memory fallback is disabled in production.');
+    error.code = 'DB_UNAVAILABLE';
+    throw error;
+  }
+
+  // In-memory fallback is restricted to local development and test environments.
   return executeInMemoryQuery(sql, params);
 }
 

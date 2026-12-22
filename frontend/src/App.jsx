@@ -12,6 +12,7 @@ import { sprintService } from './services/sprintService';
 import { issueService } from './services/issueService';
 import { notificationService } from './services/notificationService';
 import { userService } from './services/userService';
+import { workloadCoachService } from './services/workloadCoachService';
 
 // Common Components
 import LoadingSpinner from './components/common/LoadingSpinner';
@@ -44,6 +45,18 @@ function AppContent() {
   const [projectDetail, setProjectDetail] = useState(null);
   const [usersList, setUsersList] = useState([]);
   const [myAssignedIssues, setMyAssignedIssues] = useState([]);
+  const [coach, setCoach] = useState({ loading: true });
+  const coachRequest = React.useRef(0);
+  const loadCoach = useCallback(async () => {
+    const request = ++coachRequest.current;
+    setCoach({ loading: true });
+    try {
+      const recommendations = await workloadCoachService.getRecommendations();
+      if (request === coachRequest.current) setCoach({ loading: false, recommendations });
+    } catch {
+      if (request === coachRequest.current) setCoach({ loading: false });
+    }
+  }, []);
   const [boardLoading, setBoardLoading] = useState(false);
 
   // Modals state
@@ -100,10 +113,13 @@ function AppContent() {
       setProjects(projData || []);
       setUsersList(usersData || []);
       setMyAssignedIssues(assignedData || []);
+
+      await loadCoach();
     } catch (err) {
+      setCoach({ loading: false });
       showToast('Error loading dashboard: ' + err.message, 'danger');
     }
-  }, [token, showToast]);
+  }, [token, showToast, loadCoach]);
 
   // Load Single Project Detail
   const loadProjectDetail = useCallback(async (id) => {
@@ -451,6 +467,8 @@ function AppContent() {
             projectDetail={projectDetail}
             notifications={notifications}
             myAssignedIssues={myAssignedIssues}
+            coach={coach}
+            onRetryCoach={loadCoach}
             onSelectProject={handleSelectProject}
             onOpenNewProjectModal={() => setShowNewProjModal(true)}
             onDeleteProject={handleDeleteProject}

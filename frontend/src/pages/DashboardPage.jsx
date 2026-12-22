@@ -10,6 +10,8 @@ export default function DashboardPage({
   projectDetail = null,
   notifications = [],
   myAssignedIssues = [],
+  coach,
+  onRetryCoach,
   onSelectProject,
   onOpenNewProjectModal,
   onDeleteProject
@@ -50,6 +52,9 @@ export default function DashboardPage({
       {/* AI Workload & Deadline Coach */}
       <AiWorkloadCoach
         myAssignedIssues={myAssignedIssues}
+        recommendations={coach?.recommendations}
+        loading={coach?.loading}
+        onRetry={onRetryCoach}
         projects={projects}
         onSelectProject={onSelectProject}
       />

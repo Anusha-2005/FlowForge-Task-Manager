@@ -57,6 +57,7 @@ const sprintsRouter = require('./routes/sprints');
 const issuesRouter = require('./routes/issues');
 const usersRouter = require('./routes/users');
 const notificationsRouter = require('./routes/notifications');
+const workloadRouter = require('./routes/workload');
 
 app.use('/api/auth', authRouter);
 app.use('/api/projects', projectsRouter);
@@ -64,6 +65,7 @@ app.use('/api/sprints', sprintsRouter);
 app.use('/api/issues', issuesRouter);
 app.use('/api/users', usersRouter);
 app.use('/api/notifications', notificationsRouter);
+app.use('/api/workload', workloadRouter);
 
 // Status route
 app.get('/health', (req, res) => {

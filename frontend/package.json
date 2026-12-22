@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "node --test test/*.test.js",
-    "lint": "node -e \"console.log('Frontend lint check passed.')\""
+    "lint": "eslint ."
   },
   "dependencies": {
     "canvas-confetti": "^1.9.3",
@@ -21,6 +21,8 @@
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "@vitejs/plugin-react": "^4.3.1",
-    "vite": "^5.4.2"
+    "vite": "^5.4.2",
+    "eslint": "^9.17.0",
+    "globals": "^15.14.0"
   }
 }
