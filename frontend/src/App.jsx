@@ -45,7 +45,18 @@ function AppContent() {
   const [projectDetail, setProjectDetail] = useState(null);
   const [usersList, setUsersList] = useState([]);
   const [myAssignedIssues, setMyAssignedIssues] = useState([]);
-  const [workloadRecommendations, setWorkloadRecommendations] = useState(null);
+  const [coach, setCoach] = useState({ loading: true });
+  const coachRequest = React.useRef(0);
+  const loadCoach = useCallback(async () => {
+    const request = ++coachRequest.current;
+    setCoach({ loading: true });
+    try {
+      const recommendations = await workloadCoachService.getRecommendations();
+      if (request === coachRequest.current) setCoach({ loading: false, recommendations });
+    } catch {
+      if (request === coachRequest.current) setCoach({ loading: false });
+    }
+  }, []);
   const [boardLoading, setBoardLoading] = useState(false);
 
   // Modals state
@@ -103,18 +114,12 @@ function AppContent() {
       setUsersList(usersData || []);
       setMyAssignedIssues(assignedData || []);
 
-      // The coach is an enhancement; its failure must not take down the dashboard.
-      try {
-        const coachData = await workloadCoachService.getRecommendations();
-        setWorkloadRecommendations(coachData || null);
-      } catch (coachError) {
-        setWorkloadRecommendations(null);
-        console.warn('Workload recommendations unavailable:', coachError.message);
-      }
+      await loadCoach();
     } catch (err) {
+      setCoach({ loading: false });
       showToast('Error loading dashboard: ' + err.message, 'danger');
     }
-  }, [token, showToast]);
+  }, [token, showToast, loadCoach]);
 
   // Load Single Project Detail
   const loadProjectDetail = useCallback(async (id) => {
@@ -462,7 +467,8 @@ function AppContent() {
             projectDetail={projectDetail}
             notifications={notifications}
             myAssignedIssues={myAssignedIssues}
-            workloadRecommendations={workloadRecommendations}
+            coach={coach}
+            onRetryCoach={loadCoach}
             onSelectProject={handleSelectProject}
             onOpenNewProjectModal={() => setShowNewProjModal(true)}
             onDeleteProject={handleDeleteProject}
