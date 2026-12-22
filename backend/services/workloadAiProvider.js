@@ -38,12 +38,15 @@ function validateAiRecommendation(candidate, baseline) {
     throw new Error('AI response must be an object.');
   }
   const allowed = new Set(baseline.nextTasks.concat(baseline.recommendedTask || []).filter(Boolean).map(task => task.taskId));
-  const recommendedId = candidate.recommendedTaskId == null ? null : String(candidate.recommendedTaskId);
+  const { recommendedTaskId: recommendedId, nextTaskIds: nextIds } = candidate;
+  if (recommendedId !== null && typeof recommendedId !== 'string') {
+    throw new Error('AI response must include a string or null recommendedTaskId.');
+  }
   if (recommendedId !== null && !allowed.has(recommendedId)) {
     throw new Error('AI response referenced a task outside the authenticated task list.');
   }
-  const nextIds = Array.isArray(candidate.nextTaskIds) ? candidate.nextTaskIds.map(String) : [];
-  if (nextIds.some(id => !allowed.has(id)) || new Set(nextIds).size !== nextIds.length) {
+  if (!Array.isArray(nextIds) || nextIds.some(id => typeof id !== 'string' || !allowed.has(id)) ||
+      new Set(nextIds).size !== nextIds.length) {
     throw new Error('AI response contains invalid next task IDs.');
   }
   if (recommendedId && nextIds.includes(recommendedId)) {

@@ -52,6 +52,19 @@ test('AI result can only select tasks in the supplied user task list', () => {
   }, baseline), /outside the authenticated task list/);
 });
 
+test('malformed AI selections are rejected without coercing task IDs', () => {
+  for (const candidate of [
+    {},
+    { nextTaskIds: [] },
+    { recommendedTaskId: ['mock-task-1'], nextTaskIds: [] },
+    { recommendedTaskId: 'mock-task-1' },
+    { recommendedTaskId: 'mock-task-1', nextTaskIds: 'mock-task-2' },
+    { recommendedTaskId: 'mock-task-1', nextTaskIds: [['mock-task-2']] }
+  ]) {
+    assert.throws(() => validateAiRecommendation(candidate, baseline), /recommendedTaskId|invalid next task IDs/);
+  }
+});
+
 test('request sends only minimal task metadata and validates mocked provider output', async () => {
   let requestBody;
   const result = await requestAiRecommendation(baseline, {
