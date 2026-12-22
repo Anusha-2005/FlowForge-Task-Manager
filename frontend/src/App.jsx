@@ -94,16 +94,23 @@ function AppContent() {
   const loadDashboardData = useCallback(async () => {
     if (!token) return;
     try {
-      const [projData, usersData, assignedData, coachData] = await Promise.all([
+      const [projData, usersData, assignedData] = await Promise.all([
         projectService.getProjects(),
         userService.getUsers(),
-        issueService.getAssignedIssues(),
-        workloadCoachService.getRecommendations()
+        issueService.getAssignedIssues()
       ]);
       setProjects(projData || []);
       setUsersList(usersData || []);
       setMyAssignedIssues(assignedData || []);
-      setWorkloadRecommendations(coachData || null);
+
+      // The coach is an enhancement; its failure must not take down the dashboard.
+      try {
+        const coachData = await workloadCoachService.getRecommendations();
+        setWorkloadRecommendations(coachData || null);
+      } catch (coachError) {
+        setWorkloadRecommendations(null);
+        console.warn('Workload recommendations unavailable:', coachError.message);
+      }
     } catch (err) {
       showToast('Error loading dashboard: ' + err.message, 'danger');
     }
